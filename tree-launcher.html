@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>果实桌面 · 3D 立体空间 · iPhone 18 Pro</title>
+<style>
+  :root{
+    --page:#f6f7f3; --ink:#1e2a24; --muted:#7b8a80; --line:#e7ece5;
+    --card:#ffffff; --accent:#4d8b61; --accent-soft:#eaf3ec;
+    --shadow:0 10px 34px rgba(35,58,42,.07);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:radial-gradient(1100px 620px at 18% -8%,#ffffff 0%,rgba(255,255,255,0) 70%),
+               radial-gradient(900px 700px at 92% 18%,#eaf2e7 0%,rgba(234,242,231,0) 72%),var(--page);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:38px 24px 60px;}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid #d8e9da;padding:5px 11px;border-radius:100px;}
+  header h1{font-size:30px;font-weight:600;letter-spacing:-.6px;margin:14px 0 8px;}
+  header p{margin:0;color:var(--muted);font-size:13px;line-height:1.75;max-width:700px;}
+  .specs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .specs span{font-size:11px;color:#667a6c;background:#fff;border:1px solid var(--line);padding:4px 10px;border-radius:8px;}
+  .layout{display:flex;gap:40px;margin-top:34px;align-items:flex-start;flex-wrap:wrap;}
+
+  .phone{
+    position:relative;width:396px;flex:0 0 396px;padding:12px;border-radius:60px;
+    background:linear-gradient(135deg,#d9ded9 0%,#9aa39c 18%,#eef1ed 38%,#8e978f 62%,#d5dad4 84%,#a9b1a9 100%);
+    box-shadow:0 30px 60px rgba(31,48,36,.20),0 4px 12px rgba(31,48,36,.10),inset 0 0 0 1px rgba(255,255,255,.55);
+  }
+  .phone::before,.phone::after{content:"";position:absolute;left:-3px;width:3px;border-radius:3px 0 0 3px;background:linear-gradient(90deg,#8d968e,#c9d0c8);}
+  .phone::before{top:168px;height:32px;}
+  .phone::after{top:214px;height:60px;}
+  .side{position:absolute;right:-3px;top:238px;width:3px;height:86px;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#c9d0c8,#8d968e);}
+  .screen{position:relative;width:100%;aspect-ratio:402/874;border-radius:49px;overflow:hidden;background:#dcebf0;box-shadow:inset 0 0 0 1.5px rgba(20,30,22,.5);}
+  canvas#scene{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;}
+  canvas#scene:active{cursor:grabbing;}
+
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:116px;height:33px;border-radius:20px;background:#0c0f0d;z-index:11;display:flex;align-items:center;justify-content:flex-end;padding-right:13px;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .island i{width:9px;height:9px;border-radius:50%;background:#171d2b;box-shadow:inset 0 0 0 1px rgba(90,110,150,.35);}
+  .island i.dot{width:5px;height:5px;background:#101a12;}
+  .statusbar{position:absolute;top:0;left:0;right:0;height:56px;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:space-between;padding:0 27px;font-size:13px;font-weight:600;color:#20362a;letter-spacing:.2px;}
+  .widget{
+    position:absolute;top:86px;left:18px;width:160px;z-index:4;pointer-events:none;
+    background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.72);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-radius:18px;padding:12px 14px;box-shadow:0 8px 22px rgba(45,75,50,.10);
+  }
+  .widget .date{font-size:11px;color:#617a68;letter-spacing:.5px;}
+  .widget .temp{font-size:27px;font-weight:500;line-height:1.25;letter-spacing:-1px;color:#22382b;}
+  .widget .note{font-size:11px;color:#6c8272;margin-top:2px;}
+  .widget .sun{position:absolute;right:13px;top:14px;width:26px;height:26px;}
+  .dock{
+    position:absolute;bottom:34px;left:20px;right:20px;height:76px;z-index:5;
+    display:flex;align-items:center;justify-content:space-around;padding:0 10px;
+    border-radius:26px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.65);
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    box-shadow:0 10px 26px rgba(40,70,45,.14),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .dock button{
+    width:52px;height:52px;border-radius:16px;border:1px solid rgba(255,255,255,.75);
+    background:linear-gradient(150deg,var(--c1),var(--c2));font-size:22px;line-height:1;color:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 5px 12px rgba(35,60,40,.18),inset 0 1px 2px rgba(255,255,255,.55);transition:transform .18s ease;
+  }
+  .dock button img{width:100%;height:100%;object-fit:cover;border-radius:15px;display:block;}
+  .dock button:hover{transform:translateY(-4px) scale(1.06);}
+  .homebar{position:absolute;bottom:11px;left:50%;transform:translateX(-50%);width:126px;height:5px;border-radius:5px;background:rgba(30,48,36,.5);z-index:6;}
+  .toast{
+    position:absolute;top:62px;left:50%;transform:translateX(-50%) translateY(-10px);opacity:0;transition:.28s cubic-bezier(.2,.8,.3,1);
+    background:rgba(28,44,33,.88);color:#fff;padding:9px 16px;border-radius:100px;font-size:12px;
+    z-index:12;pointer-events:none;white-space:nowrap;box-shadow:0 8px 22px rgba(20,40,25,.25);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .notice{
+    position:absolute;left:18px;top:150px;width:186px;z-index:7;
+    display:flex;gap:8px;align-items:flex-start;padding:9px 10px;
+    border-radius:17px;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.95);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    box-shadow:0 12px 30px rgba(25,50,30,.20),inset 0 1px 0 rgba(255,255,255,.9);
+    opacity:0;transform:translateY(-8px) scale(.94);pointer-events:none;
+    transition:opacity .3s ease,transform .34s cubic-bezier(.2,.9,.3,1),left .16s linear,top .16s linear;
+  }
+  .notice.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;cursor:pointer;}
+  .notice::after{
+    content:"";position:absolute;left:26px;bottom:-7px;width:13px;height:13px;
+    background:rgba(255,255,255,.92);border-right:1px solid rgba(255,255,255,.95);
+    border-bottom:1px solid rgba(255,255,255,.95);transform:rotate(45deg);border-radius:0 0 3px 0;
+  }
+  .notice img{width:30px;height:30px;border-radius:9px;flex:0 0 30px;box-shadow:0 2px 6px rgba(0,0,0,.14);}
+  .notice .nb{min-width:0;flex:1;}
+  .notice .nh{display:flex;justify-content:space-between;align-items:center;gap:6px;}
+  .notice .nh b{font-size:12px;color:#22382b;font-weight:600;white-space:nowrap;}
+  .notice .nh span{color:#93a296;font-size:10px;white-space:nowrap;}
+  .notice .nt{
+    font-size:11px;color:#4b6252;line-height:1.45;margin-top:3px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+
+  .applayer{
+    position:absolute;inset:0;z-index:9;border-radius:49px;overflow:hidden;
+    background:linear-gradient(170deg,#f8fbf7 0%,#eaf3ea 100%);
+    opacity:0;transform:scale(.86);pointer-events:none;transform-origin:var(--ox,50%) var(--oy,70%);
+    transition:opacity .28s ease,transform .4s cubic-bezier(.2,.9,.3,1);
+    display:flex;flex-direction:column;
+  }
+  .applayer.open{opacity:1;transform:none;pointer-events:auto;}
+  .app-statusbar{height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;padding:0 27px;font-size:13px;font-weight:600;color:#20362a;}
+  .app-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:2px 18px 10px;}
+  .app-top button{font:inherit;font-size:12px;border:0;background:rgba(255,255,255,.8);color:#3f7a53;border-radius:100px;padding:7px 13px;cursor:pointer;box-shadow:0 2px 8px rgba(40,70,45,.08);}
+  .app-top button:hover{background:#fff;}
+  .app-crumb{font-size:11.5px;color:#7d9284;}
+  .app-hero{text-align:center;padding:4px 0 14px;flex:0 0 auto;}
+  .app-hero img{width:72px;height:72px;border-radius:17px;box-shadow:0 8px 20px rgba(35,60,40,.18);}
+  .app-hero h3{margin:10px 0 3px;font-size:19px;font-weight:600;letter-spacing:-.3px;}
+  .app-hero p{margin:0;font-size:11.5px;color:#83978a;}
+  .app-content{flex:1;overflow:auto;padding:2px 16px 12px;-webkit-overflow-scrolling:touch;}
+  .msg-card{background:#fff;border:1px solid #e9efe8;border-radius:16px;padding:12px 13px;margin-bottom:9px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 4px 12px rgba(40,70,45,.05);}
+  .msg-av{width:34px;height:34px;border-radius:11px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;}
+  .msg-main{flex:1;min-width:0;}
+  .msg-main .mh{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600;color:#26382c;}
+  .msg-main .mh span{font-size:10px;color:#9aab9e;font-weight:400;white-space:nowrap;}
+  .msg-main p{margin:3px 0 0;font-size:11.5px;color:#607565;line-height:1.5;}
+  .empty-card{background:#fff;border:1px dashed #dbe7dc;border-radius:16px;padding:22px 16px;text-align:center;color:#8ba092;font-size:12px;line-height:1.8;}
+  .empty-card b{display:block;color:#4c6554;font-size:13px;font-weight:600;margin-bottom:4px;}
+  .app-foot{flex:0 0 auto;text-align:center;font-size:10.5px;color:#9aab9e;padding:6px 0 24px;}
+  .app-home{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:126px;height:5px;border-radius:5px;background:rgba(30,48,36,.42);z-index:2;}
+  .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:14px;}
+  .chip{
+    font:inherit;font-size:11px;border:1px solid var(--line);background:#fbfcfa;color:#4a5f50;
+    border-radius:9px;padding:6px 8px;cursor:pointer;text-align:left;
+    display:flex;justify-content:space-between;align-items:center;gap:4px;transition:.16s;
+  }
+  .chip:hover{background:var(--accent-soft);border-color:#bcd8c1;color:var(--accent);}
+  .chip i{font-style:normal;background:#e8574a;color:#fff;border-radius:100px;min-width:16px;text-align:center;font-size:9.5px;line-height:15px;padding:0 4px;}
+
+  .panel{flex:1;min-width:300px;padding-top:6px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow);}
+  .card h2{font-size:11px;margin:0 0 16px;color:#8a9a8e;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;}
+  .hint{font-size:12px;color:var(--muted);line-height:1.9;margin:0;}
+  .hint b{color:var(--ink);font-weight:600;}
+  kbd{font-family:inherit;font-size:11px;background:#f1f5f0;border:1px solid #e2eae1;border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:#55705c;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;}
+  button.act{font:inherit;font-size:12px;padding:10px 13px;border:1px solid var(--line);background:#fbfcfa;color:#3c5343;border-radius:11px;cursor:pointer;transition:.16s;flex:1;min-width:96px;}
+  button.act:hover{background:var(--accent-soft);border-color:#bcd8c1;color:var(--accent);transform:translateY(-1px);}
+  button.act.on{background:var(--accent-soft);border-color:#bcd8c1;color:var(--accent);}
+  .slider{margin:0 0 16px;}
+  .slider:last-child{margin-bottom:0;}
+  .slider label{display:flex;justify-content:space-between;font-size:12px;color:#4a5f50;margin-bottom:9px;}
+  .slider label span{font-family:ui-monospace,Consolas,monospace;color:var(--accent);}
+  input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;}
+  .switch{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#3c5343;padding:8px 0;}
+  .switch + .switch{border-top:1px solid #f0f3ee;}
+  .toggle{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:#d9e0d8;position:relative;cursor:pointer;transition:.22s;flex:0 0 44px;margin:0;}
+  .toggle:checked{background:#5b9a68;}
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.22);transition:.22s;}
+  .toggle:checked::after{transform:translateX(18px);}
+  .sub{font-size:11.5px;color:#8a9a8e;line-height:1.75;margin:12px 0 0;}
+  code{background:#eef4ee;padding:1px 5px;border-radius:5px;font-size:11px;color:#416a4c;}
+  .readout{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#3f7250;line-height:2;background:#f6f9f5;border:1px solid #e9f0e7;border-radius:12px;padding:12px 14px;word-break:break-all;}
+  .readout .dim{color:#9aa9a0;}
+  .legend{font-size:12px;color:var(--muted);line-height:2;margin:0;}
+  .legend b{color:var(--ink);font-weight:600;}
+  footer{margin-top:26px;font-size:11.5px;color:#9aaa9d;}
+  @media(max-width:820px){.wrap{padding:24px 16px 40px;}.layout{gap:24px;}.phone{flex:1 1 100%;width:100%;max-width:396px;margin:0 auto;}header h1{font-size:25px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">3D launcher concept · 2026</span>
+    <h1>果实桌面 · 立体空间</h1>
+    <p>24 个常用应用化作枝头的果实，长在粗壮根系与茂密叶簇之间。拖动时树、地面、山丘、云与消息气泡一起旋转。</p>
+    <div class="specs">
+      <span>iPhone 18 Pro · 6.3″</span><span>2622 × 1206 px</span><span>402 × 874 pt</span><span>≈ 2.174 : 1</span><span>Canvas 3D · 零依赖</span><span>24 个常用应用</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="phone">
+      <span class="side"></span>
+      <div class="screen">
+        <canvas id="scene"></canvas>
+        <div class="statusbar">
+          <span>9:41</span>
+          <svg width="70" height="14" viewBox="0 0 70 14" fill="none" aria-hidden="true">
+            <g fill="#20362a"><rect x="1" y="8" width="3" height="5" rx="1"/><rect x="6" y="6" width="3" height="7" rx="1"/><rect x="11" y="3.5" width="3" height="9.5" rx="1"/><rect x="16" y="1" width="3" height="12" rx="1"/></g>
+            <path d="M25 5.2c3.2-2.9 8.4-2.9 11.6 0M27.6 7.9c1.8-1.6 4.6-1.6 6.4 0M30.2 10.5c.6-.5 1.6-.5 2.2 0" stroke="#20362a" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="44" y="2" width="21" height="10.5" rx="3" stroke="#20362a" stroke-width="1.3" opacity=".55"/>
+            <rect x="46" y="4" width="14" height="6.5" rx="1.6" fill="#20362a"/>
+            <path d="M66.5 5.3v4c1-.4 1.5-1.2 1.5-2s-.5-1.6-1.5-2z" fill="#20362a" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="island"><i class="dot"></i><i></i></div>
+        <div class="widget">
+          <div class="date">12月1日 · 星期二</div>
+          <div class="temp">21°</div>
+          <div class="note">晴 · 果实丰年</div>
+          <svg class="sun" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+            <circle cx="13" cy="13" r="5" fill="#f5c25c"/>
+            <g stroke="#eab14a" stroke-width="1.6" stroke-linecap="round"><path d="M13 1.5v3M13 21.5v3M1.5 13h3M21.5 13h3M4.9 4.9l2.1 2.1M19 19l2.1 2.1M21.1 4.9L19 7M7 19l-2.1 2.1"/></g>
+          </svg>
+        </div>
+        <div class="dock" id="dock">
+          <button data-app="电话"><img alt="电话" /></button>
+          <button data-app="信息"><img alt="信息" /></button>
+          <button data-app="微信"><img alt="微信" /></button>
+          <button data-app="相机"><img alt="相机" /></button>
+        </div>
+        <div class="homebar"></div>
+        <div class="toast" id="toast"></div>
+
+        <div class="notice" id="notice">
+          <img id="noticeIcon" alt="" />
+          <div class="nb">
+            <div class="nh"><b id="noticeName"></b><span id="noticeTime">现在</span></div>
+            <div class="nt" id="noticeText"></div>
+          </div>
+        </div>
+
+        <div class="applayer" id="applayer">
+          <div class="app-statusbar">
+            <span>9:41</span>
+            <svg width="70" height="14" viewBox="0 0 70 14" fill="none" aria-hidden="true">
+              <g fill="#20362a"><rect x="1" y="8" width="3" height="5" rx="1"/><rect x="6" y="6" width="3" height="7" rx="1"/><rect x="11" y="3.5" width="3" height="9.5" rx="1"/><rect x="16" y="1" width="3" height="12" rx="1"/></g>
+              <path d="M25 5.2c3.2-2.9 8.4-2.9 11.6 0M27.6 7.9c1.8-1.6 4.6-1.6 6.4 0M30.2 10.5c.6-.5 1.6-.5 2.2 0" stroke="#20362a" stroke-width="1.5" stroke-linecap="round"/>
+              <rect x="44" y="2" width="21" height="10.5" rx="3" stroke="#20362a" stroke-width="1.3" opacity=".55"/>
+              <rect x="46" y="4" width="14" height="6.5" rx="1.6" fill="#20362a"/>
+              <path d="M66.5 5.3v4c1-.4 1.5-1.2 1.5-2s-.5-1.6-1.5-2z" fill="#20362a" opacity=".55"/>
+            </svg>
+          </div>
+          <div class="app-top">
+            <button id="appBack">‹ 返回桌面</button>
+            <span class="app-crumb" id="appCrumb"></span>
+            <span style="width:60px"></span>
+          </div>
+          <div class="app-hero">
+            <img id="appIcon" alt="" />
+            <h3 id="appTitle"></h3>
+            <p id="appDesc"></p>
+          </div>
+          <div class="app-content" id="appContent"></div>
+          <div class="app-foot" id="appFoot"></div>
+          <div class="app-home"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="card">
+        <h2>手势操作</h2>
+        <p class="hint"><b>左右拖动</b> 旋转整个空间（树与背景一起转）· <b>上下拖动</b> 调整俯视角<br/><b>滚轮 / 双指捏合</b> 缩放 · <b>轻点果实或消息气泡</b> 打开对应应用</p>
+      </div>
+
+      <div class="card">
+        <h2>空间视角</h2>
+        <div class="slider"><label>缩放 <span id="scaleVal">1.00×</span></label><input type="range" id="scaleRange" min="0.55" max="2.4" step="0.01" value="1" /></div>
+        <div class="slider"><label>水平旋转 <span id="yawVal">20°</span></label><input type="range" id="yawRange" min="-180" max="180" step="1" value="20" /></div>
+        <div class="slider"><label>俯视角 <span id="tiltVal">0.22</span></label><input type="range" id="tiltRange" min="0.02" max="0.5" step="0.01" value="0.22" /></div>
+        <div class="row" style="margin-top:16px">
+          <button class="act" data-act="zoomIn">＋ 放大</button>
+          <button class="act" data-act="zoomOut">－ 缩小</button>
+          <button class="act" data-act="rotL">↺ 左转</button>
+          <button class="act" data-act="rotR">↻ 右转</button>
+          <button class="act" data-act="reset">重置视角</button>
+          <button class="act" data-act="regrow">重新生长</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>场景</h2>
+        <label class="switch"><span>自动旋转整个空间</span><input type="checkbox" class="toggle" id="auto" checked /></label>
+        <label class="switch"><span>果实保持恒定尺寸</span><input type="checkbox" class="toggle" id="inverse" /></label>
+        <label class="switch"><span>落叶飘散</span><input type="checkbox" class="toggle" id="petalsOn" checked /></label>
+        <p class="sub">场景里所有物体共用一组 <code>yaw / tilt / scale</code> 参数，经透视投影后按深度排序绘制；果实勾选恒定尺寸后不再受透视放大影响。</p>
+      </div>
+
+      <div class="card">
+        <h2>应用与消息</h2>
+        <div class="chips" id="chips"></div>
+        <label class="switch"><span>模拟消息推送</span><input type="checkbox" class="toggle" id="pushOn" checked /></label>
+        <div class="row" style="margin-top:12px">
+          <button class="act" data-act="push">模拟一条新消息</button>
+          <button class="act" data-act="clearAll">清除全部未读</button>
+        </div>
+        <p class="sub">24 个常用应用挂在枝头。红色角标是未读数，小对话框会跟随果实在空间中的位置移动；打开应用后该应用自动标记已读。</p>
+      </div>
+
+      <div class="card">
+        <h2>当前空间变换</h2>
+        <div class="readout" id="readout"></div>
+      </div>
+
+      <div class="card">
+        <h2>实现要点</h2>
+        <p class="legend">
+          <b>一棵树 = 一组三维图元。</b> 递归分形生成带半径的锥台枝干，末端展开叶簇与果实，全部存为世界坐标。<br/>
+          <b>一个空间 = 一次旋转。</b> 树、根系、地面纹理、山丘、云、太阳、落叶同属一个 root，旋转时整体联动。<br/>
+          <b>一次绘制 = 深度排序。</b> 远→近的画家算法处理遮挡，近大远小产生立体感。<br/>
+          <b>一颗果实 = 一个应用。</b> 图标为离屏 Canvas 矢量绘制，点击展开应用界面；移动端同时尝试 <code>URL scheme</code> 唤起本机应用。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <footer>比例依据 Apple 官方 iPhone 18 Pro 技术规格。纯 Canvas 2D 手写 3D 投影，零依赖、可离线运行。应用图标为矢量绘制；桌面点击显示模拟界面，移动端同时尝试 URL scheme 唤起本机应用。</footer>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const $ = id => document.getElementById(id);
+  const TAU = Math.PI * 2;
+  const CAM = { z: 13, ty: 2.55, focal: 2.6 };
+  const state = { s: 1, yaw: 0.35, tilt: 0.22, auto: true, inverse: false, petals: true, push: true };
+  let W = 0, H = 0, DPR = 1, seed = 20261201, sunPos = { x: 10, y: 8, z: 8 };
+  let branches = [], leaves = [], fruits = [], roots = [], groundBits = [], hills = [], clouds = [], motes = [];
+  let fruitSprites = [], cloudSprite = null, hitList = [], toastTimer = null;
+  let fruitPos = [], noticeApp = -1, noticeHideAt = 0, nextPushAt = 0, openApp = -1;
+
+  // 24 个常用应用：图标绘制类型、品牌渐变、真机 URL scheme、模拟会话
+  const APPS = [
+    { name:'微信',     art:'wechat',   c1:'#43d36f', c2:'#07a653', scheme:'weixin://',      desc:'消息 · 通讯 · 支付',
+      msgs:[['妈妈','晚上回来吃饭吗？','09:32'],['文件传输助手','周报已经同步到云端','09:18'],['产品群','@你 看一下新版本的效果','08:55']] },
+    { name:'支付宝',   art:'alipay',   c1:'#3d9bff', c2:'#1677ff', scheme:'alipay://',      desc:'付款 · 账单 · 生活服务',
+      msgs:[['账单助手','本月支出 ¥2,384 · 已生成月报','09:20']] },
+    { name:'抖音',     art:'douyin',   c1:'#2b2b38', c2:'#101018', scheme:'douyin://',      desc:'短视频 · 推荐',
+      msgs:[['抖音','你关注的博主更新了新作品','08:47']] },
+    { name:'微博',     art:'weibo',    c1:'#ffb64d', c2:'#f2711c', scheme:'sinaweibo://',   desc:'热点 · 动态',
+      msgs:[['微博','有 3 位好友发布了新动态','08:12']] },
+    { name:'QQ',       art:'qq',       c1:'#4ec9ff', c2:'#12a5ef', scheme:'mqq://',         desc:'聊天 · 群组',
+      msgs:[['大学室友群','周末聚一下？','昨天']] },
+    { name:'淘宝',     art:'taobao',   c1:'#ff8a3d', c2:'#ff4b00', scheme:'taobao://',      desc:'购物 · 物流',
+      msgs:[['物流助手','你的包裹已到达驿站','09:05']] },
+    { name:'京东',     art:'jd',       c1:'#ff5b57', c2:'#d81e1e', scheme:'jd://',          desc:'购物 · 自营配送', msgs:[] },
+    { name:'美团',     art:'meituan',  c1:'#ffdc3c', c2:'#ffbe00', scheme:'imeituan://',    desc:'外卖 · 到店',
+      msgs:[['美团外卖','骑手已接单，预计 12 分钟送达','09:38']] },
+    { name:'高德地图', art:'amap',     c1:'#4fa6ff', c2:'#1671e6', scheme:'iosamap://',     desc:'导航 · 路况',
+      msgs:[['高德地图','常去路线当前畅通，约 18 分钟','08:30']] },
+    { name:'哔哩哔哩', art:'bilibili', c1:'#ff90b3', c2:'#fb7299', scheme:'bilibili://',    desc:'视频 · 番剧 · 动态',
+      msgs:[['动态','你追的番剧更新了第 8 话','昨天']] },
+    { name:'小红书',   art:'xhs',      c1:'#ff5a67', c2:'#e62233', scheme:'xhsdiscover://', desc:'笔记 · 种草',
+      msgs:[['小红书','收藏的笔记有新评论','07:58']] },
+    { name:'网易云音乐',art:'netease', c1:'#e64c4c', c2:'#b81717', scheme:'orpheus://',     desc:'音乐 · 歌单', msgs:[] },
+    { name:'百度网盘', art:'baidu',    c1:'#5f9bff', c2:'#2f6ff0', scheme:'baiduyun://',    desc:'文件 · 云存储', msgs:[] },
+    { name:'今日头条', art:'toutiao',  c1:'#ff6a5e', c2:'#e33b2f', scheme:'snssdk141://',   desc:'资讯 · 早报',
+      msgs:[['今日头条','早报：今日 8 条要闻','07:30']] },
+    { name:'相机',     art:'camera',   c1:'#b9c3c9', c2:'#75858d', scheme:'photos-camera://', desc:'拍照 · 录像', msgs:[] },
+    { name:'相册',     art:'photos',   c1:'#ffffff', c2:'#e6ecef', scheme:'photos-redirect://', desc:'照片 · 回忆', msgs:[] },
+    { name:'日历',     art:'calendar', c1:'#ffffff', c2:'#eef1ee', scheme:'calshow://',     desc:'日程 · 提醒',
+      msgs:[['日历','10:00 产品评审会 · 3 号会议室','今天']] },
+    { name:'时钟',     art:'clock',    c1:'#3c4149', c2:'#161a1f', scheme:'clock://',       desc:'闹钟 · 计时', msgs:[] },
+    { name:'天气',     art:'weather',  c1:'#66b8ff', c2:'#2b7fe0', scheme:'weather://',     desc:'气温 · 预报', msgs:[] },
+    { name:'备忘录',   art:'notes',    c1:'#ffe9a8', c2:'#ffd45e', scheme:'mobilenotes://', desc:'笔记 · 清单', msgs:[] },
+    { name:'邮件',     art:'mail',     c1:'#5aa9ff', c2:'#1a73e8', scheme:'message://',     desc:'收件箱 · 邮件',
+      msgs:[['App Store','本周应用更新摘要','08:02'],['设计周刊','第 42 期已送达','昨天']] },
+    { name:'电话',     art:'phone',    c1:'#5fd47f', c2:'#22a447', scheme:'tel://',         desc:'通话 · 通讯录',
+      msgs:[['未接来电','138****6620','09:26']] },
+    { name:'信息',     art:'sms',      c1:'#6bdd7f', c2:'#28b24f', scheme:'sms://',         desc:'短信 · 验证码',
+      msgs:[['10086','本月流量剩余 12.4 GB','08:11']] },
+    { name:'App Store',art:'appstore', c1:'#58aaff', c2:'#0a6cf0', scheme:'itms-apps://',   desc:'应用 · 更新', msgs:[] }
+  ];
+  APPS.forEach(a => { a.unread = a.msgs.length; });
+  const APP_INDEX = Object.fromEntries(APPS.map((a, i) => [a.name, i]));
+  const PUSH_TEXT = [
+    '在吗？有空看一下新消息','你的订单状态已更新','有一条新评论等你回复',
+    '今天的好物清单已生成','提醒：日程将在 30 分钟后开始','好友给你发来一张照片'
+  ];
+  const BARK = ['#3b2918','#4b3420','#5c4128','#6d4e30','#7f5c39','#916b43'];
+  const LEAF = ['#2d5723','#38682a','#437a30','#4f8c37','#5c9e40','#6bb04b','#7cc158'];
+  const MOTE = ['rgba(255,255,255,.85)','rgba(250,214,203,.9)','rgba(250,229,190,.9)'];
+
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const rr = (a, b) => a + (b - a) * rnd();
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    W = r.width; H = r.height;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(W * DPR));
+    canvas.height = Math.max(1, Math.round(H * DPR));
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  function rrPath(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  // 在 92 × 92 的局部坐标系里绘制真实应用图案
+  function drawIconArt(g, a) {
+    const S = 92, R = 21, W = '#ffffff';
+    const bg = g.createLinearGradient(0, 0, S, S);
+    bg.addColorStop(0, a.c1); bg.addColorStop(1, a.c2);
+    rrPath(g, 0, 0, S, S, R); g.fillStyle = bg; g.fill();
+    g.save();
+    rrPath(g, 0, 0, S, S, R); g.clip();
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const text = (t, size, y, color, x = 46) => {
+      g.font = `700 ${size}px "PingFang SC","Microsoft YaHei",system-ui,sans-serif`;
+      g.fillStyle = color || W; g.fillText(t, x, y === undefined ? 48 : y);
+    };
+    const circle = (x, y, r, color) => {
+      g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    };
+    const note = (color, ox, oy) => {
+      g.save(); g.translate(ox, oy); g.fillStyle = color;
+      g.beginPath(); g.ellipse(29, 65, 13, 9, -.32, 0, TAU); g.fill();
+      g.fillRect(39, 20, 6.5, 46);
+      g.beginPath(); g.moveTo(45.5, 20); g.quadraticCurveTo(68, 23, 64, 41);
+      g.quadraticCurveTo(61, 31, 45.5, 33); g.closePath(); g.fill();
+      g.restore();
+    };
+    g.fillStyle = W; g.strokeStyle = W;
+
+    switch (a.art) {
+      case 'wechat':
+        g.beginPath(); g.ellipse(36, 52, 22, 17, 0, 0, TAU); g.fill();
+        g.beginPath(); g.moveTo(21, 63); g.lineTo(15, 74); g.lineTo(31, 66); g.closePath(); g.fill();
+        g.beginPath(); g.ellipse(64, 33, 16, 12.5, 0, 0, TAU); g.fill();
+        g.beginPath(); g.moveTo(76, 41); g.lineTo(83, 49); g.lineTo(69, 44); g.closePath(); g.fill();
+        circle(29, 48, 2.6, '#0aa657'); circle(43, 48, 2.6, '#0aa657');
+        circle(59, 30, 2.1, '#0aa657'); circle(69, 30, 2.1, '#0aa657');
+        break;
+      case 'alipay':
+        text('支', 60, 49);
+        g.fillStyle = 'rgba(255,255,255,.85)';
+        rrPath(g, 24, 74, 44, 4, 2); g.fill();
+        break;
+      case 'douyin':
+        note('#00f2ea', -5, -2); note('#ff0050', 5, 2); note(W, 0, 0);
+        break;
+      case 'weibo':
+        g.beginPath(); g.ellipse(46, 50, 29, 20, 0, 0, TAU); g.fill();
+        circle(46, 50, 13, '#e8432f'); circle(46, 50, 6.5, '#38231c');
+        circle(52, 43, 3.2, W);
+        g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3;
+        g.beginPath(); g.arc(46, 50, 36, -2.75, -2.1); g.stroke();
+        g.beginPath(); g.arc(46, 50, 36, -1.05, -.4); g.stroke();
+        break;
+      case 'qq':
+        g.beginPath(); g.ellipse(46, 62, 23, 26, 0, 0, TAU); g.fill();
+        circle(46, 37, 20, W);
+        g.beginPath(); g.ellipse(23, 60, 7, 15, .5, 0, TAU); g.fill();
+        g.beginPath(); g.ellipse(69, 60, 7, 15, -.5, 0, TAU); g.fill();
+        circle(40, 34, 3.4, '#242a2e'); circle(52, 34, 3.4, '#242a2e');
+        g.fillStyle = '#ff9a1f';
+        g.beginPath(); g.ellipse(46, 45, 6, 4, 0, 0, TAU); g.fill();
+        g.fillStyle = '#e8453c';
+        g.beginPath(); g.moveTo(24, 52); g.quadraticCurveTo(46, 62, 68, 52);
+        g.lineTo(66, 60); g.quadraticCurveTo(46, 70, 26, 60); g.closePath(); g.fill();
+        g.beginPath(); g.ellipse(35, 86, 9, 4, 0, 0, TAU); g.fill();
+        g.beginPath(); g.ellipse(57, 86, 9, 4, 0, 0, TAU); g.fill();
+        break;
+      case 'taobao':  text('淘', 60, 50); break;
+      case 'jd':      text('京', 60, 50); break;
+      case 'meituan': text('美团', 31, 50, '#4a3520'); break;
+      case 'xhs':     text('小红书', 23, 50); break;
+      case 'toutiao': text('头条', 32, 50); break;
+      case 'amap':
+        g.beginPath(); g.moveTo(46, 10);
+        g.bezierCurveTo(26, 10, 18, 26, 18, 40);
+        g.bezierCurveTo(18, 58, 46, 82, 46, 82);
+        g.bezierCurveTo(46, 82, 74, 58, 74, 40);
+        g.bezierCurveTo(74, 26, 66, 10, 46, 10);
+        g.closePath(); g.fill();
+        circle(46, 39, 12, '#1671e6');
+        g.beginPath(); g.moveTo(46, 27); g.lineTo(54, 47); g.lineTo(46, 42);
+        g.lineTo(38, 47); g.closePath(); g.fill();
+        break;
+      case 'bilibili':
+        g.lineWidth = 4; g.strokeStyle = W;
+        g.beginPath(); g.moveTo(30, 18); g.lineTo(38, 27);
+        g.moveTo(62, 18); g.lineTo(54, 27); g.stroke();
+        rrPath(g, 16, 26, 60, 42, 12); g.lineWidth = 5; g.stroke();
+        g.lineWidth = 4;
+        g.beginPath(); g.moveTo(34, 43); g.lineTo(34, 50);
+        g.moveTo(58, 43); g.lineTo(58, 50); g.stroke();
+        break;
+      case 'netease':
+        g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2;
+        g.beginPath(); g.arc(46, 48, 32, 0, TAU); g.stroke();
+        g.beginPath(); g.arc(46, 48, 26, 0, TAU); g.stroke();
+        note(W, 0, -2);
+        break;
+      case 'baidu':
+        [[28, 54, 14], [46, 43, 20], [66, 54, 14], [46, 58, 23]].forEach(([x, y, r]) => {
+          g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+        });
+        g.fillStyle = '#2f6ff0';
+        rrPath(g, 38, 68, 18, 5, 2.5); g.fill();
+        break;
+      case 'camera':
+        g.fillStyle = 'rgba(255,255,255,.9)';
+        rrPath(g, 10, 14, 72, 12, 4); g.fill();
+        circle(24, 20, 3, '#7c8a91');
+        circle(46, 52, 28, '#e9eef0'); circle(46, 52, 23, '#3c4a52');
+        circle(46, 52, 16, '#111a20'); circle(46, 52, 10, '#2f6f9e');
+        circle(39, 45, 4, 'rgba(255,255,255,.72)');
+        break;
+      case 'photos': {
+        const cols = ['#f2545b','#f7a83e','#f7d94a','#65c46a','#49b7d8','#5b7fe0','#a76bd8','#ee7bb0'];
+        g.save(); g.translate(46, 46);
+        for (let i = 0; i < 8; i++) {
+          g.save(); g.rotate(i * TAU / 8); g.globalAlpha = .88; g.fillStyle = cols[i];
+          g.beginPath(); g.ellipse(0, -19, 8.5, 17, 0, 0, TAU); g.fill(); g.restore();
+        }
+        g.restore();
+        break;
+      }
+      case 'calendar':
+        g.fillStyle = '#f0544c'; g.fillRect(0, 0, 92, 24);
+        text('星期二', 12, 12, W);
+        text('1', 46, 60, '#2b352e');
+        g.strokeStyle = '#e4e9e2'; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(10, 82); g.lineTo(82, 82); g.stroke();
+        break;
+      case 'clock':
+        circle(46, 46, 35, W);
+        g.strokeStyle = '#394048'; g.lineWidth = 2;
+        for (let i = 0; i < 12; i++) {
+          const ang = i * TAU / 12;
+          g.beginPath();
+          g.moveTo(46 + Math.sin(ang) * 28, 46 - Math.cos(ang) * 28);
+          g.lineTo(46 + Math.sin(ang) * 32, 46 - Math.cos(ang) * 32);
+          g.stroke();
+        }
+        g.strokeStyle = '#1b1f24'; g.lineWidth = 4;
+        g.beginPath(); g.moveTo(46, 46); g.lineTo(46, 26); g.stroke();
+        g.lineWidth = 3;
+        g.beginPath(); g.moveTo(46, 46); g.lineTo(62, 52); g.stroke();
+        circle(46, 46, 3.2, '#e8503f');
+        break;
+      case 'weather':
+        circle(33, 34, 15, '#ffd45e');
+        g.strokeStyle = '#ffe08a'; g.lineWidth = 3;
+        for (let i = 0; i < 8; i++) {
+          const ang = i * TAU / 8;
+          g.beginPath();
+          g.moveTo(33 + Math.cos(ang) * 19, 34 + Math.sin(ang) * 19);
+          g.lineTo(33 + Math.cos(ang) * 24, 34 + Math.sin(ang) * 24);
+          g.stroke();
+        }
+        [[32, 60, 14], [50, 52, 19], [68, 60, 13], [50, 64, 22]].forEach(([x, y, r]) => {
+          g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+        });
+        break;
+      case 'notes':
+        g.fillStyle = W; g.fillRect(0, 22, 92, 70);
+        g.fillStyle = '#f4c94c'; g.fillRect(0, 0, 92, 22);
+        g.strokeStyle = '#dfe5da'; g.lineWidth = 2;
+        [38, 52, 66].forEach(y => { g.beginPath(); g.moveTo(12, y); g.lineTo(80, y); g.stroke(); });
+        break;
+      case 'mail':
+        rrPath(g, 12, 28, 68, 40, 7); g.fill();
+        g.strokeStyle = '#1a73e8'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(14, 31); g.lineTo(46, 53); g.lineTo(78, 31); g.stroke();
+        break;
+      case 'phone':
+        g.save(); g.translate(46, 46); g.rotate(-.62);
+        g.beginPath(); g.moveTo(-30, -14); g.quadraticCurveTo(-35, 10, -20, 15);
+        g.lineTo(-13, 5); g.quadraticCurveTo(-23, 2, -20, -8); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(30, -14); g.quadraticCurveTo(35, 10, 20, 15);
+        g.lineTo(13, 5); g.quadraticCurveTo(23, 2, 20, -8); g.closePath(); g.fill();
+        g.strokeStyle = W; g.lineWidth = 9;
+        g.beginPath(); g.moveTo(-21, 5); g.quadraticCurveTo(0, 19, 21, 5); g.stroke();
+        g.restore();
+        break;
+      case 'sms':
+        rrPath(g, 14, 22, 64, 44, 16); g.fill();
+        g.beginPath(); g.moveTo(28, 62); g.lineTo(23, 77); g.lineTo(43, 64); g.closePath(); g.fill();
+        circle(34, 44, 3.4, '#28b24f'); circle(46, 44, 3.4, '#28b24f'); circle(58, 44, 3.4, '#28b24f');
+        break;
+      case 'appstore':
+        g.strokeStyle = W; g.lineWidth = 9;
+        g.beginPath(); g.moveTo(20, 70); g.lineTo(46, 20); g.lineTo(72, 70); g.stroke();
+        g.lineWidth = 8;
+        g.beginPath(); g.moveTo(31, 54); g.lineTo(61, 54); g.stroke();
+        break;
+    }
+    g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.34)'; g.lineWidth = 2;
+    rrPath(g, 1, 1, S - 2, S - 2, R - 1); g.stroke();
+  }
+
+  function makeFruitSprite(a) {
+    const c = document.createElement('canvas'); c.width = c.height = 144;
+    const g = c.getContext('2d');
+    const cx = 72, cy = 72, R = 66;
+    g.strokeStyle = 'rgba(255,255,255,.42)'; g.lineWidth = 7;
+    g.beginPath(); g.arc(cx, cy, R + 3, 0, TAU); g.stroke();
+    g.shadowColor = 'rgba(22,48,26,.45)'; g.shadowBlur = 12; g.shadowOffsetY = 5;
+    const sg = g.createRadialGradient(cx - 19, cy - 24, 3, cx + 8, cy + 12, R * 1.18);
+    sg.addColorStop(0, '#ffffff'); sg.addColorStop(.5, '#eef4ea'); sg.addColorStop(1, '#a8bf9f');
+    g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+    g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+    g.fillStyle = 'rgba(50,30,15,.10)';
+    g.beginPath(); g.arc(cx, cy, R - 3, .15, 1.35); g.arc(cx, cy, R - 22, 1.35, .15, true); g.fill();
+    g.fillStyle = 'rgba(35,55,35,.20)';
+    rrPath(g, 25, 29, 94, 94, 22); g.fill();
+    g.save(); g.translate(26, 26); drawIconArt(g, a); g.restore();
+    g.fillStyle = 'rgba(255,255,255,.34)';
+    g.beginPath(); g.ellipse(cx - 22, cy - 34, 24, 11, -.55, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.16)';
+    g.beginPath(); g.ellipse(cx + 24, cy + 34, 13, 6, -.5, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2.4;
+    g.beginPath(); g.arc(cx, cy, R - 1, 0, TAU); g.stroke();
+    return c;
+  }
+
+  function makeCloudSprite() {
+    const c = document.createElement('canvas'); c.width = 180; c.height = 80;
+    const g = c.getContext('2d');
+    g.filter = 'blur(8px)'; g.fillStyle = 'rgba(255,255,255,.9)';
+    [[46,48,28],[80,36,34],[118,46,27],[62,54,34],[102,54,30]].forEach(([x,y,r]) => {
+      g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    });
+    return c;
+  }
+
+  function makeSquareIcon(a) {
+    const c = document.createElement('canvas'); c.width = c.height = 112;
+    const g = c.getContext('2d');
+    g.save(); g.translate(10, 10); drawIconArt(g, a); g.restore();
+    return c.toDataURL('image/png');
+  }
+
+  function buildSprites() {
+    fruitSprites = APPS.map(a => makeFruitSprite(a));
+    APPS.forEach((a, i) => { a.icon = makeSquareIcon(a); });
+    cloudSprite = makeCloudSprite();
+  }
+
+  function grow(p, az, r, len, level, maxLevel, tips) {
+    const tilt = .78 + level * .13;
+    const q = {
+      x: p.x + Math.cos(az) * Math.cos(tilt) * len,
+      y: p.y + Math.sin(tilt) * len,
+      z: p.z + Math.sin(az) * Math.cos(tilt) * len
+    };
+    const r1 = r * .70;
+    branches.push({ a: p, b: q, r0: r, r1, nx: -Math.sin(az), nz: Math.cos(az), tone: rnd() });
+    if (level === maxLevel - 1) {
+      for (let k = 0; k < 3; k++) {
+        const a2 = rr(0, TAU), rad2 = rr(.05, .30);
+        leaves.push({
+          p: { x: q.x + Math.cos(a2) * rad2, y: q.y + rr(-.2, .2), z: q.z + Math.sin(a2) * rad2 },
+          size: rr(.09, .15), ang: rr(0, TAU), tone: Math.floor(rnd() * LEAF.length),
+          nx: Math.cos(a2), nz: Math.sin(a2)
+        });
+      }
+    }
+    if (level >= maxLevel) {
+      tips.push({ p: q, az });
+      const n = 8 + Math.floor(rnd() * 3);
+      for (let k = 0; k < n; k++) {
+        const a2 = rr(0, TAU), rad = rr(.05, .40);
+        leaves.push({
+          p: { x: q.x + Math.cos(a2) * rad, y: q.y + rr(-.26, .30), z: q.z + Math.sin(a2) * rad },
+          size: rr(.105, .19), ang: rr(0, TAU), tone: Math.floor(rnd() * LEAF.length),
+          nx: Math.cos(a2), nz: Math.sin(a2)
+        });
+      }
+      return;
+    }
+    const n = level === 0 ? 3 : 2;
+    for (let k = 0; k < n; k++) {
+      const na = az + (k - (n - 1) / 2) * rr(.55, .88) + rr(-.16, .16);
+      grow(q, na, r1, len * rr(.70, .79), level + 1, maxLevel, tips);
+    }
+  }
+
+  function buildScene() {
+    branches = []; leaves = []; fruits = []; roots = []; groundBits = [];
+    hills = []; clouds = []; motes = [];
+
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * TAU + rr(-.13, .13), R = rr(1.0, 1.55);
+      const p0 = { x: 0, y: .18, z: 0 };
+      const p1 = { x: Math.cos(a) * R * .46, y: .10, z: Math.sin(a) * R * .46 };
+      const p2 = { x: Math.cos(a) * R, y: -.03, z: Math.sin(a) * R };
+      roots.push({ a: p0, b: p1, r0: .30, r1: .19, nx: Math.cos(a), nz: Math.sin(a), tone: rnd() * .3 });
+      roots.push({ a: p1, b: p2, r0: .19, r1: .04, nx: Math.cos(a), nz: Math.sin(a), tone: rnd() * .3 });
+      groundBits.push({ p: { x: p2.x, y: 0, z: p2.z }, type: 'mound', r: .24 });
+    }
+
+    let prev = { x: 0, y: 0, z: 0 }, rad = .50;
+    for (let i = 1; i <= 8; i++) {
+      const t = i / 8;
+      const np = { x: Math.sin(t * 3.1) * .09, y: 2.35 * t, z: Math.cos(t * 2.4) * .06 };
+      const nr = .50 - .28 * t;
+      branches.push({ a: prev, b: np, r0: rad, r1: nr, nx: -.55, nz: .83, tone: rnd() * .3 });
+      prev = np; rad = nr;
+    }
+
+    const tips = [];
+    for (let i = 0; i < 6; i++) {
+      const az = i / 6 * TAU + rr(-.26, .26);
+      grow({ x: Math.cos(az) * .10, y: 1.18 + i * .23, z: Math.sin(az) * .10 }, az, .235, 1.18, 0, 3, tips);
+    }
+
+    tips.sort((a, b) => a.p.y - b.p.y || a.p.x - b.p.x);
+    const chosen = [];
+    for (let i = 0; i < APPS.length; i++) {
+      let idx = Math.floor(i * (tips.length - 1) / (APPS.length - 1));
+      let t = tips[idx], tries = 0;
+      while (chosen.some(c => Math.hypot(c.p.x - t.p.x, c.p.y - t.p.y, c.p.z - t.p.z) < .74) && tries < tips.length) {
+        idx = (idx + 1) % tips.length; t = tips[idx]; tries++;
+      }
+      chosen.push(t);
+      fruits.push({
+        p: { x: t.p.x, y: t.p.y - .21, z: t.p.z },
+        stem: { x: t.p.x, y: t.p.y, z: t.p.z },
+        r: rr(.26, .34), name: APPS[i].name, sprite: i, app: i
+      });
+    }
+
+    for (let ring = 0; ring < 2; ring++) {
+      const R = ring ? 9.4 : 12.6;
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * TAU + rr(-.09, .09);
+        hills.push({ p: { x: Math.cos(a) * R, y: 0, z: Math.sin(a) * R }, w: rr(1.9, 3.3), h: rr(.85, 2.05) * (ring ? 1 : .82), ring });
+      }
+    }
+    for (let i = 0; i < 9; i++) {
+      const a = rr(0, TAU), R = rr(9, 15);
+      clouds.push({ p: { x: Math.cos(a) * R, y: rr(4.6, 8.6), z: Math.sin(a) * R }, w: rr(2.1, 3.7) });
+    }
+    sunPos = { x: Math.cos(.75) * 14, y: 7.8, z: Math.sin(.75) * 14 };
+    for (let i = 0; i < 46; i++) {
+      const a = rr(0, TAU), R = rr(1.5, 7.6);
+      groundBits.push({ p: { x: Math.cos(a) * R, y: 0, z: Math.sin(a) * R }, type: i % 8 === 0 ? 'stone' : (i % 3 === 0 ? 'flower' : 'grass'), r: rr(.10, .26) });
+    }
+    for (let i = 0; i < 28; i++) {
+      motes.push({ x: rr(-4.2, 4.2), y: rr(.2, 6), z: rr(-3.6, 3.6), vy: rr(.12, .36), ph: rr(0, TAU), tone: Math.floor(rnd() * 3) });
+    }
+  }
+  function project(p, cy, sy) {
+    const x1 = p.x * cy + p.z * sy;
+    const z1 = -p.x * sy + p.z * cy;
+    const d = CAM.z - z1;
+    if (d < .7) return null;
+    const k = (W * CAM.focal * state.s) / d;
+    return {
+      x: W / 2 + x1 * k,
+      y: H * .56 - (p.y - CAM.ty) * k + z1 * k * state.tilt,
+      k, d, depth: z1
+    };
+  }
+
+  function lightOf(nx, nz, cy, sy) {
+    const wx = nx * cy + nz * sy, wz = -nx * sy + nz * cy;
+    return clamp(.5 + .5 * (wx * -.55 + wz * .62), 0, 1);
+  }
+
+  function drawSky(cy, sy) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#b9dce9'); g.addColorStop(.40, '#dcece5');
+    g.addColorStop(.72, '#f4f2dd'); g.addColorStop(1, '#e6eccc');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const s = project(sunPos, cy, sy);
+    if (!s || s.d < 2.5) return;
+    const R = clamp(2.1 * s.k, 70, 340);
+    if (s.x < -R || s.x > W + R || s.y < -R || s.y > H + R) return;
+    const halo = ctx.createRadialGradient(s.x, s.y, 2, s.x, s.y, R);
+    halo.addColorStop(0, 'rgba(255,247,208,.95)');
+    halo.addColorStop(.22, 'rgba(255,238,180,.42)');
+    halo.addColorStop(1, 'rgba(255,238,180,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(s.x, s.y, R, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,248,216,.96)';
+    ctx.beginPath(); ctx.arc(s.x, s.y, clamp(.40 * s.k, 12, 60), 0, TAU); ctx.fill();
+  }
+
+  function drawFar(cy, sy) {
+    const list = [];
+    hills.forEach(h => {
+      const p = project(h.p, cy, sy);
+      if (!p || p.d < 2.6) return;
+      list.push({ depth: p.depth, fn: () => {
+        const w = h.w * p.k, ht = h.h * p.k;
+        ctx.fillStyle = h.ring ? 'rgba(132,172,119,.9)' : 'rgba(176,203,175,.72)';
+        ctx.beginPath();
+        ctx.moveTo(p.x - w, p.y + 4);
+        ctx.quadraticCurveTo(p.x - w * .52, p.y - ht, p.x, p.y - ht * .94);
+        ctx.quadraticCurveTo(p.x + w * .52, p.y - ht, p.x + w, p.y + 4);
+        ctx.closePath(); ctx.fill();
+      }});
+    });
+    clouds.forEach(c => {
+      const p = project(c.p, cy, sy);
+      if (!p || p.d < 2.6) return;
+      list.push({ depth: p.depth + .2, fn: () => {
+        const w = c.w * p.k, h = w * .44;
+        ctx.globalAlpha = .78;
+        ctx.drawImage(cloudSprite, p.x - w / 2, p.y - h / 2, w, h);
+        ctx.globalAlpha = 1;
+      }});
+    });
+    list.sort((a, b) => a.depth - b.depth);
+    list.forEach(i => i.fn());
+  }
+
+  function drawGround(cy, sy) {
+    const o = project({ x: 0, y: 0, z: 0 }, cy, sy);
+    const horizon = o ? clamp(o.y - 1.9 * o.k, H * .48, H * .72) : H * .62;
+    const g = ctx.createLinearGradient(0, horizon, 0, H);
+    g.addColorStop(0, '#c3d9ad'); g.addColorStop(.45, '#a4c489'); g.addColorStop(1, '#789e5f');
+    ctx.fillStyle = g; ctx.fillRect(0, horizon, W, H - horizon);
+    const soft = ctx.createLinearGradient(0, horizon - 48, 0, horizon + 14);
+    soft.addColorStop(0, 'rgba(195,217,173,0)');
+    soft.addColorStop(1, 'rgba(195,217,173,.9)');
+    ctx.fillStyle = soft; ctx.fillRect(0, horizon - 48, W, 62);
+    if (!o) return;
+    const rx = 3.6 * o.k, ry = Math.max(42, rx * state.tilt * .92);
+    ctx.fillStyle = 'rgba(163,199,132,.42)';
+    ctx.beginPath(); ctx.ellipse(o.x, o.y + ry * .18, rx, ry, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(38,66,32,.18)';
+    ctx.beginPath();
+    ctx.ellipse(o.x + o.k * .12, o.y + o.k * .08, 1.85 * o.k, Math.max(9, .52 * o.k * state.tilt), 0, 0, TAU);
+    ctx.fill();
+  }
+
+  function drawBranch(seg, cy, sy) {
+    const a = project(seg.a, cy, sy), b = project(seg.b, cy, sy);
+    if (!a || !b) return;
+    const w0 = Math.max(.5, seg.r0 * a.k), w1 = Math.max(.35, seg.r1 * b.k);
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L, ny = dx / L;
+    const lit = lightOf(seg.nx, seg.nz, cy, sy);
+    const ci = clamp(Math.floor(lit * (BARK.length - 1) + seg.tone * .45), 0, BARK.length - 1);
+    const fog = clamp((a.depth + 4) / 13, .62, 1);
+    ctx.globalAlpha = fog;
+    ctx.beginPath();
+    ctx.moveTo(a.x + nx * w0, a.y + ny * w0);
+    ctx.lineTo(b.x + nx * w1, b.y + ny * w1);
+    ctx.lineTo(b.x - nx * w1, b.y - ny * w1);
+    ctx.lineTo(a.x - nx * w0, a.y - ny * w0);
+    ctx.closePath();
+    ctx.fillStyle = BARK[ci]; ctx.fill();
+    if (w0 > 2.4) {
+      ctx.beginPath();
+      ctx.moveTo(a.x + nx * w0 * .12, a.y + ny * w0 * .12);
+      ctx.lineTo(b.x + nx * w1 * .12, b.y + ny * w1 * .12);
+      ctx.lineTo(b.x + nx * w1 * .60, b.y + ny * w1 * .60);
+      ctx.lineTo(a.x + nx * w0 * .60, a.y + ny * w0 * .60);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,224,175,.17)'; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawLeaf(lf, cy, sy) {
+    const p = project(lf.p, cy, sy);
+    if (!p) return;
+    const r = Math.max(.8, lf.size * p.k);
+    const ang = lf.ang + state.yaw * .55;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const lit = lightOf(lf.nx, lf.nz, cy, sy);
+    const ci = clamp(Math.floor(lit * 3.4 + lf.tone * .55), 0, LEAF.length - 1);
+    ctx.globalAlpha = clamp((p.depth + 4) / 13, .58, 1);
+    ctx.beginPath();
+    ctx.moveTo(p.x + ca * r * 1.75, p.y + sa * r * 1.75);
+    ctx.lineTo(p.x - sa * r * .72, p.y + ca * r * .72);
+    ctx.lineTo(p.x - ca * r * 1.75, p.y - sa * r * 1.75);
+    ctx.lineTo(p.x + sa * r * .72, p.y - ca * r * .72);
+    ctx.closePath();
+    ctx.fillStyle = LEAF[ci]; ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawFruit(f, cy, sy, baseK) {
+    const p = project(f.p, cy, sy);
+    if (!p) return;
+    const r = Math.max(6, state.inverse ? f.r * baseK * state.s : f.r * p.k);
+    const stem = project(f.stem, cy, sy);
+    if (stem) {
+      ctx.strokeStyle = '#5d7b3e'; ctx.lineWidth = Math.max(1, r * .085);
+      ctx.beginPath(); ctx.moveTo(stem.x, stem.y); ctx.lineTo(p.x, p.y - r * .8); ctx.stroke();
+    }
+    ctx.drawImage(fruitSprites[f.sprite], p.x - r, p.y - r, r * 2, r * 2);
+    const a = APPS[f.app];
+    if (a.unread > 0 && r > 11) {
+      const bx = p.x + r * .70, by = p.y - r * .70, br = Math.max(7, r * .30);
+      ctx.shadowColor = 'rgba(80,20,15,.38)'; ctx.shadowBlur = 5;
+      ctx.fillStyle = '#e8463c';
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.lineWidth = Math.max(1, br * .13);
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `700 ${Math.max(8, br * 1.25)}px -apple-system,system-ui,sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(a.unread > 9 ? '9+' : String(a.unread), bx, by + .5);
+    }
+    fruitPos[f.app] = { x: p.x, y: p.y, r };
+    hitList.push({ x: p.x, y: p.y, r: r * .86, name: f.name, app: f.app, depth: p.depth });
+  }
+
+  function drawGroundBit(gb, p) {
+    const s = gb.r * p.k;
+    if (gb.type === 'grass') {
+      ctx.strokeStyle = 'rgba(66,112,48,.8)'; ctx.lineWidth = Math.max(1, s * .07);
+      for (let i = 0; i < 3; i++) {
+        const o = (i - 1) * s * .45;
+        ctx.beginPath(); ctx.moveTo(p.x + o, p.y);
+        ctx.quadraticCurveTo(p.x + o - s * .15, p.y - s * .7, p.x + o + (i - 1) * s * .3, p.y - s * 1.15);
+        ctx.stroke();
+      }
+    } else if (gb.type === 'flower') {
+      ctx.fillStyle = 'rgba(255,250,222,.92)';
+      ctx.beginPath(); ctx.arc(p.x, p.y - s * .4, Math.max(1.4, s * .27), 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(240,178,90,.9)';
+      ctx.beginPath(); ctx.arc(p.x, p.y - s * .4, Math.max(.8, s * .11), 0, TAU); ctx.fill();
+    } else if (gb.type === 'stone') {
+      ctx.fillStyle = 'rgba(148,157,136,.8)';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, s * .85, s * .32, 0, 0, TAU); ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(84,64,38,.32)';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, s, s * .3, 0, 0, TAU); ctx.fill();
+    }
+  }
+
+  function drawMote(m, cy, sy, t) {
+    const y = ((m.y - t * m.vy) % 6 + 6) % 6 + .12;
+    const p = project({ x: m.x + Math.sin(t * .7 + m.ph) * .38, y, z: m.z }, cy, sy);
+    if (!p) return;
+    const r = Math.max(1, .045 * p.k);
+    ctx.fillStyle = MOTE[m.tone];
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 1.5, r * .7, Math.sin(t + m.ph), 0, TAU); ctx.fill();
+  }
+
+  function render(t) {
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const baseK = W * CAM.focal / CAM.z;
+    drawSky(cy, sy);
+    drawFar(cy, sy);
+    drawGround(cy, sy);
+    const items = [];
+    groundBits.forEach(gb => {
+      const p = project(gb.p, cy, sy); if (!p || p.d < 6) return;
+      items.push({ depth: p.depth - .05, fn: () => drawGroundBit(gb, p) });
+    });
+    roots.forEach(seg => {
+      const p = project({ x: (seg.a.x + seg.b.x) / 2, y: 0, z: (seg.a.z + seg.b.z) / 2 }, cy, sy);
+      if (p) items.push({ depth: p.depth, fn: () => drawBranch(seg, cy, sy) });
+    });
+    branches.forEach(seg => {
+      const p = project({ x: (seg.a.x + seg.b.x) / 2, y: (seg.a.y + seg.b.y) / 2, z: (seg.a.z + seg.b.z) / 2 }, cy, sy);
+      if (p) items.push({ depth: p.depth, fn: () => drawBranch(seg, cy, sy) });
+    });
+    leaves.forEach(lf => {
+      const p = project(lf.p, cy, sy);
+      if (p && p.d > 3) items.push({ depth: p.depth - .35, fn: () => drawLeaf(lf, cy, sy) });
+    });
+    fruits.forEach(f => {
+      const p = project(f.p, cy, sy);
+      if (p) items.push({ depth: p.depth + .62, fn: () => drawFruit(f, cy, sy, baseK) });
+    });
+    if (state.petals) motes.forEach(m => {
+      const p = project({ x: m.x, y: m.y, z: m.z }, cy, sy);
+      if (p && p.d > 5) items.push({ depth: p.depth + .75, fn: () => drawMote(m, cy, sy, t) });
+    });
+    items.sort((a, b) => a.depth - b.depth);
+    hitList = [];
+    items.forEach(i => i.fn());
+    hitList.sort((a, b) => b.depth - a.depth);
+  }
+  const normDeg = rad => {
+    let d = (rad * 180 / Math.PI) % 360;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    return d;
+  };
+  let lastReadout = '';
+  function syncUI() {
+    const deg = Math.round(normDeg(state.yaw));
+    $('scaleVal').textContent = state.s.toFixed(2) + '×';
+    $('yawVal').textContent = deg + '°';
+    $('tiltVal').textContent = state.tilt.toFixed(2);
+    $('scaleRange').value = state.s.toFixed(2);
+    $('yawRange').value = deg;
+    $('tiltRange').value = state.tilt.toFixed(2);
+    const txt =
+      `<span class="dim">yaw</span> ${deg}° &nbsp; <span class="dim">tilt</span> ${state.tilt.toFixed(2)} &nbsp; <span class="dim">scale</span> ${state.s.toFixed(2)}<br/>` +
+      `<span class="dim">p' =</span> R_y(yaw) · p &nbsp;→&nbsp; perspective divide<br/>` +
+      `<span class="dim">primitives</span> ${branches.length + roots.length} branches / ${leaves.length} leaves / ${fruits.length} fruits<br/>` +
+      `<span class="dim">apps</span> ${APPS.length} &nbsp; <span class="dim">unread</span> ${APPS.reduce((n, a) => n + a.unread, 0)}<br/>` +
+      `<span class="dim">draw</span> depth sort (far → near) &nbsp; <span class="dim">inverse</span> ${state.inverse ? 'on' : 'off'}`;
+    if (txt !== lastReadout) { $('readout').innerHTML = txt; lastReadout = txt; }
+  }
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
+  }
+
+  // ---------- 应用列表 / 消息通知 / 启动应用 ----------
+  function renderChips() {
+    const box = $('chips');
+    box.innerHTML = APPS.map((a, i) =>
+      `<button class="chip" data-i="${i}">${a.name}${a.unread ? `<i>${a.unread > 99 ? '99+' : a.unread}</i>` : ''}</button>`
+    ).join('');
+    box.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => launchApp(+b.dataset.i)));
+  }
+
+  function hideNotice() {
+    noticeApp = -1;
+    $('notice').classList.remove('show');
+  }
+
+  // 消息气泡跟随果实的投影位置，空间旋转时一起移动
+  function placeNotice() {
+    if (noticeApp < 0) return;
+    const p = fruitPos[noticeApp];
+    if (!p) return;
+    const n = $('notice'), w = 186, h = 58;
+    const left = clamp(p.x - 26, 10, Math.max(10, W - w - 10));
+    // 天气小组件占据 y≈86..190，Dock 占据底部；气泡上下都要避开
+    const safeTop = 196, safeBottom = Math.max(safeTop, H - h - 130);
+    let top = p.y - p.r - h - 20;
+    if (top < safeTop) top = p.y + p.r + 12;
+    top = clamp(top, safeTop, safeBottom);
+    n.style.left = left.toFixed(1) + 'px';
+    n.style.top = top.toFixed(1) + 'px';
+  }
+
+  function pushNotice(i, m) {
+    const a = APPS[i];
+    if (!a || openApp >= 0 || !state.push) return;
+    noticeApp = i;
+    $('noticeIcon').src = a.icon;
+    $('noticeName').textContent = a.name;
+    $('noticeTime').textContent = '现在';
+    $('noticeText').textContent = m ? `${m[0]}：${m[1]}` : PUSH_TEXT[0];
+    $('notice').classList.add('show');
+    noticeHideAt = performance.now() + 4600;
+    placeNotice();
+  }
+
+  // 定时轮播已有未读消息；手动按钮才真正「新增」一条
+  function tickNotices(now) {
+    if (!state.push || openApp >= 0) return;
+    if (noticeApp >= 0) {
+      if (now > noticeHideAt) {
+        hideNotice();
+        nextPushAt = now + 2100;
+      } else placeNotice();
+      return;
+    }
+    if (now < nextPushAt) return;
+    const pool = APPS.map((a, i) => i).filter(i => APPS[i].unread > 0);
+    if (!pool.length) { nextPushAt = now + 4200; return; }
+    const i = pool[Math.floor(Math.random() * pool.length)];
+    const list = APPS[i].msgs;
+    pushNotice(i, list[Math.floor(Math.random() * list.length)]);
+  }
+
+  function simulatePush() {
+    const i = Math.floor(Math.random() * APPS.length), a = APPS[i];
+    const from = ['好友', '系统通知', '助手', '新动态'][Math.floor(Math.random() * 4)];
+    const text = PUSH_TEXT[Math.floor(Math.random() * PUSH_TEXT.length)];
+    a.msgs.unshift([from, text, '现在']);
+    a.unread = Math.min(99, a.unread + 1);
+    renderChips();
+    pushNotice(i, [from, text]);
+    if (openApp >= 0) showToast(`「${a.name}」收到一条新消息`);
+  }
+
+  // 移动端通过 URL scheme 尝试唤起真实应用；桌面仅显示模拟界面
+  function tryNative(a) {
+    if (!/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)) return false;
+    try {
+      const f = document.createElement('iframe');
+      f.style.cssText = 'display:none;width:0;height:0;border:0';
+      f.src = a.scheme;
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 1500);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function launchApp(i, ox, oy) {
+    const a = APPS[i];
+    if (!a) return;
+    openApp = i;
+    const native = tryNative(a);
+    a.unread = 0;
+    renderChips();
+    hideNotice();
+    const layer = $('applayer');
+    layer.style.setProperty('--ox', ox === undefined ? '50%' : (ox / W * 100).toFixed(1) + '%');
+    layer.style.setProperty('--oy', oy === undefined ? '72%' : (oy / H * 100).toFixed(1) + '%');
+    $('appIcon').src = a.icon;
+    $('appTitle').textContent = a.name;
+    $('appDesc').textContent = a.desc;
+    $('appCrumb').textContent = a.scheme;
+    $('appContent').innerHTML = a.msgs.length
+      ? a.msgs.map(m => `<div class="msg-card"><div class="msg-av" style="background:${a.c2}">${m[0].slice(0, 1)}</div>` +
+          `<div class="msg-main"><div class="mh">${m[0]}<span>${m[2]}</span></div><p>${m[1]}</p></div></div>`).join('')
+      : '<div class="empty-card"><b>暂无新消息</b>这是一个模拟的应用启动界面<br/>点击左上角返回桌面</div>';
+    $('appContent').scrollTop = 0;
+    $('appFoot').textContent = native
+      ? '已尝试唤起本机应用 · 当前显示模拟界面'
+      : '桌面预览：模拟界面 · 真机点击会唤起本机应用';
+    layer.classList.add('open');
+  }
+
+  function closeApp() {
+    openApp = -1;
+    $('applayer').classList.remove('open');
+    nextPushAt = performance.now() + 2200;
+  }
+
+  const pts = new Map();
+  let gesture = null, down = null;
+  const local = e => {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const snap = () => {
+    const [a, b] = [...pts.values()];
+    return {
+      d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+      ang: Math.atan2(b.y - a.y, b.x - a.x)
+    };
+  };
+
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, local(e));
+    down = { x: e.clientX, y: e.clientY, moved: false };
+    if (pts.size === 2) gesture = snap();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId), cur = local(e);
+    pts.set(e.pointerId, cur);
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) down.moved = true;
+    if (pts.size === 1) {
+      state.yaw += (cur.x - prev.x) * .009;
+      state.tilt = clamp(state.tilt - (cur.y - prev.y) * .0016, .02, .5);
+      syncUI();
+    } else if (pts.size === 2 && gesture) {
+      const g = snap();
+      state.s = clamp(state.s * clamp(g.d / gesture.d, .85, 1.18), .55, 2.4);
+      state.yaw += (g.ang - gesture.ang);
+      gesture = g; syncUI();
+    }
+  });
+
+  const endPointer = e => {
+    if (pts.size === 1 && down && !down.moved) {
+      const p = local(e);
+      const hit = hitList.find(h => Math.hypot(h.x - p.x, h.y - p.y) < h.r);
+      if (hit) launchApp(hit.app, p.x, p.y);
+    }
+    pts.delete(e.pointerId);
+    if (pts.size < 2) gesture = null;
+    if (pts.size === 0) down = null;
+  };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.s = clamp(state.s * (e.deltaY < 0 ? 1.09 : 1 / 1.09), .55, 2.4);
+    syncUI();
+  }, { passive: false });
+
+  document.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => {
+    switch (b.dataset.act) {
+      case 'zoomIn': state.s = clamp(state.s * 1.2, .55, 2.4); break;
+      case 'zoomOut': state.s = clamp(state.s / 1.2, .55, 2.4); break;
+      case 'rotL': state.yaw -= .38; break;
+      case 'rotR': state.yaw += .38; break;
+      case 'reset': state.s = 1; state.yaw = .35; state.tilt = .22; break;
+      case 'regrow':
+        seed = (Date.now() % 100000) + 1;
+        buildScene(); showToast('树已重新生长，果实挂上新枝头'); break;
+      case 'push': simulatePush(); break;
+      case 'clearAll':
+        APPS.forEach(a => { a.unread = 0; });
+        renderChips(); hideNotice(); nextPushAt = performance.now() + 4200;
+        showToast('已清除全部未读'); break;
+    }
+    syncUI();
+  }));
+
+  $('scaleRange').addEventListener('input', e => { state.s = parseFloat(e.target.value); syncUI(); });
+  $('yawRange').addEventListener('input', e => { state.yaw = parseFloat(e.target.value) * Math.PI / 180; syncUI(); });
+  $('tiltRange').addEventListener('input', e => { state.tilt = parseFloat(e.target.value); syncUI(); });
+  $('auto').addEventListener('change', e => { state.auto = e.target.checked; });
+  $('inverse').addEventListener('change', e => { state.inverse = e.target.checked; syncUI(); });
+  $('petalsOn').addEventListener('change', e => { state.petals = e.target.checked; });
+  $('pushOn').addEventListener('change', e => {
+    state.push = e.target.checked;
+    if (!state.push) hideNotice(); else nextPushAt = 0;
+  });
+
+  document.querySelectorAll('#dock button').forEach(b => {
+    const i = APP_INDEX[b.dataset.app];
+    if (i === undefined) return;
+    b.title = b.dataset.app;
+    b.addEventListener('click', () => launchApp(i));
+  });
+  $('notice').addEventListener('click', () => {
+    if (noticeApp < 0) return;
+    const p = fruitPos[noticeApp];
+    launchApp(noticeApp, p && p.x, p && p.y);
+  });
+  $('appBack').addEventListener('click', closeApp);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openApp >= 0) closeApp(); });
+
+  let prevMs = 0, lastUI = 0;
+  function loop(ms) {
+    const dt = Math.min(.05, (ms - prevMs) / 1000); prevMs = ms;
+    if (state.auto) state.yaw += dt * .16;
+    render(ms / 1000);
+    tickNotices(ms);
+    if (ms - lastUI > 130) { syncUI(); lastUI = ms; }
+    requestAnimationFrame(loop);
+  }
+
+  resize();
+  buildSprites();
+  document.querySelectorAll('#dock button').forEach(b => {
+    const a = APPS[APP_INDEX[b.dataset.app]], img = b.querySelector('img');
+    if (a && img) img.src = a.icon;
+  });
+  buildScene();
+  renderChips();
+  syncUI();
+  if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(canvas);
+  else window.addEventListener('resize', resize);
+  requestAnimationFrame(loop);
+
+  // 便于演示 / 截图：?app=0 或 ?app=微信 可直接展开某个应用
+  const demoApp = new URLSearchParams(location.search).get('app');
+  if (demoApp !== null) {
+    const di = /^\d+$/.test(demoApp) ? +demoApp : APP_INDEX[demoApp];
+    if (di !== undefined && APPS[di]) setTimeout(() => {
+      $('applayer').style.transition = 'none';
+      launchApp(di);
+    }, 420);
+  }
+})();
+</script>
+</body>
+</html>
